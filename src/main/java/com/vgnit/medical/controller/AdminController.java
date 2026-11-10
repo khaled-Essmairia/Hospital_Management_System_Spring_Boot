@@ -5,8 +5,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.Principal;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.repository.query.Param;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,10 +30,14 @@ import com.vgnit.medical.entity.Bed;
 import com.vgnit.medical.entity.Department;
 import com.vgnit.medical.entity.DoctorReport;
 import com.vgnit.medical.entity.Emp;
+import com.vgnit.medical.entity.Invoice;
+import com.vgnit.medical.entity.InvoiceStatus;
 import com.vgnit.medical.entity.Notice;
 import com.vgnit.medical.entity.Nur;
 import com.vgnit.medical.entity.Patient;
 import com.vgnit.medical.entity.PatientReport;
+import com.vgnit.medical.entity.Payment;
+import com.vgnit.medical.entity.PaymentMethod;
 import com.vgnit.medical.entity.Phar;
 import com.vgnit.medical.entity.Schedule;
 import com.vgnit.medical.repository.PatientReportRepository;
@@ -42,12 +48,15 @@ import com.vgnit.medical.service.DepartmentService;
 import com.vgnit.medical.service.DoctorRportService;
 import com.vgnit.medical.service.DoctorService;
 import com.vgnit.medical.service.EmpService;
+import com.vgnit.medical.service.InvoiceService;
 import com.vgnit.medical.service.NoticeService;
 import com.vgnit.medical.service.NurseService;
 import com.vgnit.medical.service.PatientRportService;
 import com.vgnit.medical.service.PatientService;
+import com.vgnit.medical.service.PaymentService;
 import com.vgnit.medical.service.PharmaService;
 import com.vgnit.medical.service.ScheduleService;
+import com.vgnit.medical.utils.InvoiceUtils;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -85,6 +94,9 @@ public class AdminController {
 	public DepartmentService departmentService;
 
 	@Autowired
+	private com.vgnit.medical.repository.ServiceItemRepository serviceItemRepository;
+
+	@Autowired
 	private PatientRportService prService;
 	
 	@Autowired
@@ -94,8 +106,16 @@ public class AdminController {
 	private DoctorRportService drService;
 
 	@Autowired
-	private UserDetailsService userDetailsService;
-
+	private UserDetailsService userDetailsService; //field injection
+	
+	private final PaymentService paymentService;  //constructor injection
+	
+	public AdminController(PaymentService paymentService , InvoiceService invoiceService) {
+	    this.paymentService = paymentService;
+	    this.invoiceService = invoiceService;
+	}
+	
+	private final InvoiceService invoiceService;
 	/*
 	 * // Return to ADMIN DASHBOARD !!
 	 * 
@@ -112,56 +132,46 @@ public class AdminController {
 	 */
 
 	// Return to ADMIN DASHBOARD !!
-	@GetMapping("/admin-page") // This "/admin-page" @GetMapping name will be same as given in security
-								// configuration or CustomSuccessHandler class !!
+	// Return to ADMIN DASHBOARD !! ("/admin-page" is the URL used by CustomSuccessHandler)
+	@GetMapping({ "/admin-page", "/index" })
 	public String adminPage(Model model, Principal principal) {
 		UserDetails loadUserByUsername = userDetailsService.loadUserByUsername(principal.getName());
 		model.addAttribute("user", loadUserByUsername);
+		model.addAttribute("gaq", bedService.bpl().size());
+		model.addAttribute("findst", doctorService.findst().size());
+		model.addAttribute("p", patientService.pp().size());
+		model.addAttribute("nn", nurService.mm().size());
+		model.addAttribute("gkl", pharService.lop().size());
+		model.addAttribute("deptCount", departmentService.getAllDept(null).size());
 
-		List<Bed> bddd = bedService.bpl();
-		model.addAttribute("gaq", bddd.size());
-
-		List<AddDoctor> findst = doctorService.findst();
-		int size = findst.size();
-		// System.out.println(size);
-		model.addAttribute("findst", size);
-
-		List<Patient> p = patientService.pp();
-		model.addAttribute("p", p.size());
-
-		List<Nur> n = nurService.mm();
-		model.addAttribute("nn", n.size());
-
-		List<Phar> phop = pharService.lop();
-		model.addAttribute("gkl", phop.size());
-		return "index.html";
+		// Billing figures
+		List<Invoice> invoices = invoiceService.getAllInvoices();
+		BigDecimal billed = BigDecimal.ZERO;
+		BigDecimal collected = BigDecimal.ZERO;
+		BigDecimal outstanding = BigDecimal.ZERO;
+		for (Invoice inv : invoices) {
+			if (inv.getStatus() == InvoiceStatus.CANCELLED || inv.getStatus() == InvoiceStatus.DRAFT) {
+				continue;
+			}
+			billed = billed.add(InvoiceUtils.nz(inv.getTotalAmount()));
+			collected = collected.add(InvoiceUtils.nz(inv.getPaidAmount()));
+			outstanding = outstanding.add(InvoiceUtils.nz(inv.getRemainingAmount()));
+		}
+		model.addAttribute("invoiceCount", invoices.size());
+		model.addAttribute("totalBilled", billed);
+		model.addAttribute("totalCollected", collected);
+		model.addAttribute("totalOutstanding", outstanding);
+		return "index";
 	}
-	
-	
-	@GetMapping("/index") // This "/admin-page" @GetMapping name will be same as given in security
-	// configuration or CustomSuccessHandler class !!
-public String homePage(Model model, Principal principal) {
-UserDetails loadUserByUsername = userDetailsService.loadUserByUsername(principal.getName());
-model.addAttribute("user", loadUserByUsername);
 
-List<Bed> bddd = bedService.bpl();
-model.addAttribute("gaq", bddd.size());
-
-List<AddDoctor> findst = doctorService.findst();
-int size = findst.size();
-// System.out.println(size);
-model.addAttribute("findst", size);
-
-List<Patient> p = patientService.pp();
-model.addAttribute("p", p.size());
-
-List<Nur> n = nurService.mm();
-model.addAttribute("nn", n.size());
-
-List<Phar> phop = pharService.lop();
-model.addAttribute("gkl", phop.size());
-return "index.html";
-}
+	@GetMapping("/total-report")
+	public String totalReport(Model model, Principal principal) {
+		adminPage(model, principal);   // fills the same counters as the dashboard
+		model.addAttribute("transportCount", serviceItemRepository.countByCategory("transport"));
+		model.addAttribute("sportsCount", serviceItemRepository.countByCategory("sports"));
+		model.addAttribute("repCount", serviceItemRepository.countByCategory("representative"));
+		return "total-report";
+	}
 
 	@GetMapping("/add-doctor")
 	public String addDoctor(Model model, Principal principal) {
@@ -317,8 +327,12 @@ return "index.html";
 
 	@GetMapping("/deletePatient/{id}")
 	public String deletePatient(@PathVariable(value = "id") Long id, HttpSession session) {
-		patientService.deletePatient(id);
-		session.setAttribute("msgd", "Record deleted successfully!!");
+		try {
+			patientService.deletePatient(id);
+			session.setAttribute("msgd", "Record deleted successfully!!");
+		} catch (DataIntegrityViolationException ex) {
+			session.setAttribute("msgd", "This patient has invoices and cannot be deleted. Delete or cancel the invoices first.");
+		}
 		return "redirect:/admin/patientlist";
 	}
 
@@ -393,16 +407,29 @@ return "index.html";
 		return "redirect:/admin/schedulelist";
 	}
 
+	private void fillAppointmentLists(Model model) {
+		model.addAttribute("patientNames", patientService.getAllPatient(null).stream()
+				.map(x -> (x.getFirstName() == null ? "" : x.getFirstName()) + " " + (x.getLastName() == null ? "" : x.getLastName()))
+				.map(String::trim).toList());
+		model.addAttribute("doctorNames", doctorService.listAll(null).stream()
+				.map(x -> (x.getFirstName() == null ? "" : x.getFirstName()) + " " + (x.getLastName() == null ? "" : x.getLastName()))
+				.map(String::trim).toList());
+		model.addAttribute("deptNames", departmentService.getAllDept(null).stream()
+				.map(Department::getDeptName).toList());
+	}
+
 	@GetMapping("/add-Appointment")
 	public String addAppointment(Model model) {
 		Appointment appointment = new Appointment();
 		model.addAttribute("appointment", appointment);
+		fillAppointmentLists(model);
 		return "add-appointment";
 	}
 	@GetMapping("/add-appointment")
 	public String addAppointment1(Model model) {
 		Appointment appointment = new Appointment();
 		model.addAttribute("appointment", appointment);
+		fillAppointmentLists(model);
 		return "add-appointment";
 	}
 	
@@ -415,29 +442,17 @@ return "index.html";
 		return "appointment-list";
 	}
 	
+	// Payments live in PaymentViewController (/payments). These two keep old links working.
 	@GetMapping("/payment-list")
-	public String getPayments(@Param("keyword") String keyword, Model model) {
-		List<Appointment> allappointment = appointmentService.getAllAppointment(keyword);
-		model.addAttribute("allappointment", allappointment);
-		model.addAttribute("keyword", keyword);
-		return "payment-list";
+	public String getPayments() {
+		return "redirect:/payments";
 	}
 
 	@GetMapping("/add-payment")
-	public String addPayment(Model model) {
-		Appointment appointment = new Appointment();
-		model.addAttribute("appointment", appointment);
-		return "add-payment";
+	public String showAddForm() {
+		return "redirect:/payments/add";
 	}
-	
-	@PostMapping("/savePayment")
-	public String savePayment(@ModelAttribute("appointment") Appointment appointment,
-			HttpSession session) {
-		Appointment saveappointment = appointmentService.saveAppointment(appointment);
-		session.setAttribute("msg", "Record added successfully!");
-		return "redirect:/admin/payment-list";
-	}	
-	
+
 	@PostMapping("/saveAppointment")
 	public String saveAppoint(@ModelAttribute("appointment") Appointment appointment,
 			HttpSession session) {
@@ -465,6 +480,7 @@ return "index.html";
 	@GetMapping("/getAppointment/{id}")
 	public String getAppoint(@PathVariable(value = "id") Long id, Model model) {
 		model.addAttribute("appointment", appointmentService.getParticularAppointment(id));
+		fillAppointmentLists(model);
 		return "edit-appointment";
 	}
 
@@ -481,6 +497,13 @@ return "index.html";
 		model.addAttribute("bed", bed);
 		return "add-bed";
 	}
+	
+	@GetMapping("/add-bed")
+	public String addbed(Model model) {
+		Bed bed = new Bed();
+		model.addAttribute("bed", bed);
+		return "add-bed";
+	}
 
 	@PostMapping("/saveBed")
 	public String saveBed(@ModelAttribute("bed") Bed bed, HttpSession session) {
@@ -491,6 +514,14 @@ return "index.html";
 
 	@GetMapping("/bedlist")
 	public String getBed(@Param("keyword") String keyword, Model model) {
+		List<Bed> bed = bedService.getAllBed(keyword);
+		model.addAttribute("allbed", bed);
+		model.addAttribute("keyword", keyword);
+		return "bed-list";
+	}
+	
+	@GetMapping("/bed-list")
+	public String getBedList(@Param("keyword") String keyword, Model model) {
 		List<Bed> bed = bedService.getAllBed(keyword);
 		model.addAttribute("allbed", bed);
 		model.addAttribute("keyword", keyword);
@@ -523,6 +554,13 @@ return "index.html";
 		model.addAttribute("notice", notice);
 		return "add-notice";
 	}
+	
+	@GetMapping("/add-notice")
+	public String addnotice(Model model) {
+		Notice notice = new Notice();
+		model.addAttribute("notice", notice);
+		return "add-notice";
+	}
 
 	@PostMapping("/saveNotice")
 	public String saveNotice(@ModelAttribute("notice") Notice notice, HttpSession session) {
@@ -533,6 +571,14 @@ return "index.html";
 
 	@GetMapping("/noticelist")
 	public String getNotice(@Param("keyword") String keyword, Model model) {
+		List<Notice> notice = noticeService.getAllNotice(keyword);
+		model.addAttribute("allnotice", notice);
+		model.addAttribute("keyword", keyword);
+		return "notice-list";
+	}
+	
+	@GetMapping("/notice-list")
+	public String getNoticeList(@Param("keyword") String keyword, Model model) {
 		List<Notice> notice = noticeService.getAllNotice(keyword);
 		model.addAttribute("allnotice", notice);
 		model.addAttribute("keyword", keyword);
@@ -565,6 +611,13 @@ return "index.html";
 		model.addAttribute("emp", emp);
 		return "add-employee";
 	}
+	
+	@GetMapping("/add-employee")
+	public String addEmployee(Model model) {
+		Emp emp = new Emp();
+		model.addAttribute("emp", emp);
+		return "add-employee";
+	}
 
 	@PostMapping("/saveEmp")
 	public String saveEmp(@ModelAttribute("emp") Emp emp, HttpSession session) {
@@ -575,6 +628,14 @@ return "index.html";
 
 	@GetMapping("/emplist")
 	public String getEmp(@Param("keyword") String keyword, Model model) {
+		List<Emp> emp = empService.getAllEmp(keyword);
+		model.addAttribute("allemp", emp);
+		model.addAttribute("keyword", keyword);
+		return "employee-list";
+	}
+	
+	@GetMapping("/employee-list")
+	public String getEmpList(@Param("keyword") String keyword, Model model) {
 		List<Emp> emp = empService.getAllEmp(keyword);
 		model.addAttribute("allemp", emp);
 		model.addAttribute("keyword", keyword);
@@ -607,7 +668,20 @@ return "index.html";
 		model.addAttribute("nur", nur);
 		return "add-nurse";
 	}
+	
+	@GetMapping("/Add-nurse")
+	public String addNurse(Model model) {
+		Nur nur = new Nur();
+		model.addAttribute("nur", nur);
+		return "add-nurse";
+	}
 
+	@GetMapping("/add-Nur")
+	public String add_Nur(Model model) {
+		Nur nur = new Nur();
+		model.addAttribute("nur", nur);
+		return "add-nurse";
+	}
 	@PostMapping("/saveNur")
 	public String saveNur(@ModelAttribute("nur") Nur nur, HttpSession session) {
 		Nur snur = nurService.saveNur(nur);
@@ -617,6 +691,14 @@ return "index.html";
 
 	@GetMapping("/nurlist")
 	public String getNur(@Param("keyword") String keyword, Model model) {
+		List<Nur> nur = nurService.getAllNur(keyword);
+		model.addAttribute("allnur", nur);
+		model.addAttribute("keyword", keyword);
+		return "nurse-list";
+	}
+	
+	@GetMapping("/nurse-list")
+	public String getNurList(@Param("keyword") String keyword, Model model) {
 		List<Nur> nur = nurService.getAllNur(keyword);
 		model.addAttribute("allnur", nur);
 		model.addAttribute("keyword", keyword);
@@ -649,6 +731,13 @@ return "index.html";
 		model.addAttribute("phar", phar);
 		return "add-pharmacist";
 	}
+	
+	@GetMapping("/add-pharmacist")
+	public String addPharmacist(Model model) {
+		Phar phar = new Phar();
+		model.addAttribute("phar", phar);
+		return "add-pharmacist";
+	}
 
 	@PostMapping("/savePhar")
 	public String savePhar(@ModelAttribute("phar") Phar phar, HttpSession session) {
@@ -659,6 +748,14 @@ return "index.html";
 
 	@GetMapping("/pharlist")
 	public String getPhar(@Param("keyword") String keyword, Model model) {
+		List<Phar> phar = pharService.getAllPhar(keyword);
+		model.addAttribute("allphar", phar);
+		model.addAttribute("keyword", keyword);
+		return "pharmacist-list";
+	}
+	
+	@GetMapping("/pharmacist-list")
+	public String getPharList(@Param("keyword") String keyword, Model model) {
 		List<Phar> phar = pharService.getAllPhar(keyword);
 		model.addAttribute("allphar", phar);
 		model.addAttribute("keyword", keyword);
@@ -826,6 +923,14 @@ return "index.html";
 		return "doctor-wise-report";
 	}
 
+	@GetMapping("/doctor-wise-report")
+	public String getDoctorWiseReport(@Param("keyword") String keyword, Model model) {
+		List<DoctorReport> dtall = drService.getAllRep(keyword);
+		model.addAttribute("dtall", dtall);
+		model.addAttribute("keyword", keyword);
+		return "doctor-wise-report";
+	}
+	
 	@GetMapping("/deleteddt/{id}")
 	public String deleteDRep(@PathVariable(value = "id") Long id, HttpSession session) {
 		drService.deleteRep(id);

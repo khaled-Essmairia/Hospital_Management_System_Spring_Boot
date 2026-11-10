@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+		<title>Hospital - Total Report</title>
+	<link rel="shortcut icon" href="/img/hospital-icon.png">
+	<link
+		href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="/plugins/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/plugins/feather/feather.css">
+	<link rel="stylesheet" href="/plugins/icons/flags/flags.css">
+	<link rel="stylesheet" href="/css/bootstrap-datetimepicker.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/all.min.css">
+	<link rel="stylesheet" href="/plugins/select2/css/select2.min.css">
+	<link rel="stylesheet" href="/css/style.css">
+	</head>
+	<body>
+		<div class="main-wrapper">
+			<div th:replace="~{fragments/layout :: header}"></div>
+			<div th:replace="~{fragments/layout :: sidebar}"></div>
+		<div class="page-wrapper">
+			<div class="content container-fluid">
+				<div class="page-header">
+					<div class="row align-items-center">
+						<div class="col">
+							<h3 class="page-title">Total Report</h3>
+							<ul class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/admin/index}">Dashboard</a></li>
+								<li class="breadcrumb-item active">Total Report</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div th:replace="~{fragments/layout :: alerts}"></div>
+				<div class="card">
+					<div class="card-body">
+						<button type="button" class="btn btn-light mb-3" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
+						<table class="table table-striped mb-0">
+							<tbody>
+								<tr><td>Doctors</td><td class="text-end" th:text="${findst}">0</td></tr>
+								<tr><td>Patients</td><td class="text-end" th:text="${p}">0</td></tr>
+								<tr><td>Nurses</td><td class="text-end" th:text="${nn}">0</td></tr>
+								<tr><td>Pharmacists</td><td class="text-end" th:text="${gkl}">0</td></tr>
+								<tr><td>Beds</td><td class="text-end" th:text="${gaq}">0</td></tr>
+								<tr><td>Departments</td><td class="text-end" th:text="${deptCount}">0</td></tr>
+								<tr><td>Transport records</td><td class="text-end" th:text="${transportCount}">0</td></tr>
+								<tr><td>Sports records</td><td class="text-end" th:text="${sportsCount}">0</td></tr>
+								<tr><td>Representatives</td><td class="text-end" th:text="${repCount}">0</td></tr>
+								<tr><td>Invoices</td><td class="text-end" th:text="${invoiceCount}">0</td></tr>
+								<tr><td>Total billed</td><td class="text-end" th:text="${#numbers.formatDecimal(totalBilled, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+								<tr><td>Collected</td><td class="text-end" th:text="${#numbers.formatDecimal(totalCollected, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+								<tr><td>Outstanding</td><td class="text-end" th:text="${#numbers.formatDecimal(totalOutstanding, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<footer>
+				<p>Copyright © 2022 Dreamguys.</p>
+			</footer>
+		</div>
+	</div>
+	<script src="/js/jquery-3.6.0.min.js"></script>
+	<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="/js/feather.min.js"></script>
+	<script src="/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+	<script src="/plugins/datatables/datatables.min.js"></script>
+	<script src="/js/script.js"></script>
+</body>
+</html>

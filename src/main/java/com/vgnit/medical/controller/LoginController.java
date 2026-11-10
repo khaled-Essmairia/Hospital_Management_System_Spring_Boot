@@ -1,6 +1,7 @@
 package com.vgnit.medical.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -51,7 +52,18 @@ public class LoginController
 	@GetMapping("/login")
 	public String login() 
 	{
-		return "/login";
+		return "login";
+	}
+
+	// "/" -> send people to the right dashboard (unauthenticated users are sent to /login by Spring Security)
+	@GetMapping("/")
+	public String root(Authentication authentication)
+	{
+		if (authentication != null && authentication.getAuthorities().stream().anyMatch(a -> "USER".equals(a.getAuthority())))
+		{
+			return "redirect:/user/user-page";
+		}
+		return "redirect:/admin/admin-page";
 	}
 
 }

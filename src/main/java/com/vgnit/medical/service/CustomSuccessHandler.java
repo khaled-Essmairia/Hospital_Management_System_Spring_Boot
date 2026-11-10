@@ -18,12 +18,12 @@ public class CustomSuccessHandler implements AuthenticationSuccessHandler {
 		var roles = authourities.stream().map(r -> r.getAuthority()).findFirst();
 
 		if (roles.orElse("").equals("ADMIN")) {
-			response.sendRedirect("admin/admin-page");
+			response.sendRedirect(request.getContextPath() + "/admin/admin-page");
 		} else if (roles.orElse("").equals("USER")) {
-			response.sendRedirect("user/user-page");
+			response.sendRedirect(request.getContextPath() + "/user/user-page");
 		} else {
-			response.sendRedirect("/error");
-			// response.sendRedirect("user/user-page");
+			response.sendRedirect(request.getContextPath() + "/error");
+			// response.sendRedirect(request.getContextPath() + "/user/user-page");
 		}
 	}
 }

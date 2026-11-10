@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+		<title>Hospital - Invoice List</title>
+	<link rel="shortcut icon" href="/img/hospital-icon.png">
+	<link
+		href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="/plugins/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/plugins/feather/feather.css">
+	<link rel="stylesheet" href="/plugins/icons/flags/flags.css">
+	<link rel="stylesheet" href="/css/bootstrap-datetimepicker.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/all.min.css">
+	<link rel="stylesheet" href="/plugins/select2/css/select2.min.css">
+	<link rel="stylesheet" href="/css/style.css">
+	</head>
+	<body>
+		<div class="main-wrapper">
+			<div th:replace="~{fragments/layout :: header}"></div>
+			<div th:replace="~{fragments/layout :: sidebar}"></div>
+		<div class="page-wrapper">
+			<div class="content container-fluid">
+				<div class="page-header">
+					<div class="row align-items-center">
+						<div class="col">
+							<h3 class="page-title">Invoice List</h3>
+							<ul class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/admin/index}">Dashboard</a></li>
+								<li class="breadcrumb-item active">Invoice List</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div th:replace="~{fragments/layout :: alerts}"></div>
+				<div class="student-group-form">
+					<form th:action="@{/invoices}" method="get" class="row">
+						<div class="col-12 col-sm-4">
+							<div class="input-group add-on">
+								<input class="form-control" placeholder="Search invoice no, patient or status" name="keyword" th:value="${keyword}" type="text">
+								<div class="input-group-btn">
+									<button class="btn btn-secondary" type="submit"><i class="fa fa-search"></i></button>
+								</div>
+							</div>
+						</div>
+						<div class="col-12 col-sm-4" th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+							<a th:href="@{/invoices}" class="btn btn-light">Clear search</a>
+						</div>
+					</form>
+				</div>
+				<div class="row">
+					<div class="col-sm-12">
+						<div class="card card-table">
+							<div class="card-body">
+								<div class="page-header">
+									<div class="row align-items-center">
+										<div class="col-12 mb-2">
+											<a th:href="@{/invoices/add}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Invoice</a>
+											<button type="button" class="btn btn-light" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
+										</div>
+									</div>
+								</div>
+								<div class="table-responsive">
+									<table class="table border-0 star-student table-hover table-center mb-0 datatable table-striped">
+										<thead class="student-thread">
+											<tr>
+												<th>Serial No</th>
+												<th>Invoice No</th>
+												<th>Patient</th>
+												<th>Date</th>
+												<th>Total</th>
+												<th>Paid</th>
+												<th>Remaining</th>
+												<th>Status</th>
+												<th class="text-end">Action</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="invoice, iter : ${invoices}" th:with="st=${invoice.status != null} ? ${invoice.status.name()} : ''">
+												<td th:text="${iter.count}">01</td>
+												<td><a th:href="@{/invoices/{id}(id=${invoice.id})}" th:text="${invoice.invoiceNumber}">INV-001</a></td>
+												<td th:text="${invoice.patient != null} ? ${invoice.patient.firstName + ' ' + invoice.patient.lastName} : '-'">Patient Name</td>
+												<td th:text="${invoice.invoiceDate}">2026-01-01</td>
+												<td th:text="${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+												<td th:text="${#numbers.formatDecimal(invoice.paidAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+												<td th:text="${#numbers.formatDecimal(invoice.remainingAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+												<td><span class="badge" th:classappend="${st == 'PAID'} ? 'bg-success' : (${st == 'PARTIALLY_PAID'} ? 'bg-warning text-dark' : (${st == 'OVERDUE' or st == 'CANCELLED' or st == 'REFUNDED'} ? 'bg-danger' : 'bg-secondary'))" th:text="${invoice.status}">PAID</span></td>
+												<td class="text-end">
+													<div class="actions">
+														<a th:href="@{/invoices/{id}(id=${invoice.id})}" class="btn btn-sm bg-primary-light me-1" title="View"><i class="feather-eye"></i></a>
+														<a th:href="@{/payments/add(invoiceId=${invoice.id})}" class="btn btn-sm bg-warning-light me-1" title="Add payment" th:if="${invoice.remainingAmount != null and invoice.remainingAmount.signum() > 0 and st != 'CANCELLED' and st != 'REFUNDED'}"><i class="fas fa-money-bill-wave"></i></a>
+														<a th:href="@{/invoices/edit/{id}(id=${invoice.id})}" class="btn btn-sm bg-success-light me-1" title="Edit"><i class="feather-edit"></i></a>
+														<a th:href="@{/invoices/delete/{id}(id=${invoice.id})}" onclick="return confirm('Delete this invoice?');" class="btn btn-sm bg-danger-light" title="Delete"><i class="feather-trash"></i></a>
+													</div>
+												</td>
+											</tr>
+											<tr th:if="${#lists.isEmpty(invoices)}">
+												<td colspan="9" class="text-center">No invoices found.</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<footer>
+				<p>Copyright © 2022 Dreamguys.</p>
+			</footer>
+		</div>
+	</div>
+	<script src="/js/jquery-3.6.0.min.js"></script>
+	<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="/js/feather.min.js"></script>
+	<script src="/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+	<script src="/plugins/datatables/datatables.min.js"></script>
+	<script src="/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<title>Layout fragments</title>
+</head>
+<body>
+
+<!--
+	Shared header + sidebar for every back-office page.
+	Use in a page with:
+		<div th:replace="~{fragments/layout :: header}"></div>
+		<div th:replace="~{fragments/layout :: sidebar}"></div>
+	The highlighted entry comes from ${activePage} (set by GlobalControllerAdvice).
+-->
+
+<!-- ======================= HEADER ======================= -->
+<div class="header" th:fragment="header">
+	<div class="header-left">
+		<a th:href="@{/admin/index}" class="logo">
+			<img th:src="@{/img/hospital-icon.png}" alt="Logo">
+		</a>
+		<a th:href="@{/admin/index}" class="logo logo-small">
+			<img th:src="@{/img/hospital-icon.png}" alt="Logo" width="30" height="30">
+		</a>
+	</div>
+	<div class="menu-toggle">
+		<a href="javascript:void(0);" id="toggle_btn">
+			<i class="fas fa-bars"></i>
+		</a>
+	</div>
+	<div class="top-nav-search">
+		<form th:action="@{/admin/patientlist}" method="get">
+			<input type="text" name="keyword" class="form-control" placeholder="Search patients...">
+			<button class="btn" type="submit"><i class="fas fa-search"></i></button>
+		</form>
+	</div>
+	<a class="mobile_btn" id="mobile_btn">
+		<i class="fas fa-bars"></i>
+	</a>
+	<ul class="nav user-menu">
+		<li class="nav-item dropdown has-arrow new-user-menus">
+			<a href="#" class="dropdown-toggle nav-link" data-bs-toggle="dropdown">
+				<span class="user-img">
+					<img class="rounded-circle" th:src="@{/img/profiles/avatar-10.jpg}" width="31" alt="User">
+					<div class="user-text">
+						<h6 style="color: red;" th:text="${user != null} ? ${user.fullname} : 'Admin'">Admin</h6>
+						<p class="text-muted mb-0">Admin</p>
+					</div>
+				</span>
+			</a>
+			<div class="dropdown-menu">
+				<a class="dropdown-item" th:href="@{/admin/profile}">My Profile</a>
+				<a class="dropdown-item" th:href="@{/logout}">Logout</a>
+			</div>
+		</li>
+	</ul>
+</div>
+
+<!-- ======================= SIDEBAR ======================= -->
+<div class="sidebar" id="sidebar" th:fragment="sidebar">
+	<div class="sidebar-inner slimscroll">
+		<div id="sidebar-menu" class="sidebar-menu">
+			<ul>
+				<li class="menu-title"><span>Main Menu</span></li>
+
+				<li class="submenu">
+					<a href="#"><i class="feather-grid"></i> <span> Dashboard</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/index}" th:classappend="${activePage == 'dashboard'} ? 'active'">Admin Dashboard</a></li>
+						<li><a th:href="@{/admin/profile}" th:classappend="${activePage == 'profile'} ? 'active'">My Profile</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fa fa-solid fa-stethoscope"></i> <span>Doctor</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-doctor}" th:classappend="${activePage == 'doctor-add'} ? 'active'">Add Doctor</a></li>
+						<li><a th:href="@{/admin/doctorlist}" th:classappend="${activePage == 'doctor-list'} ? 'active'">Doctor List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-user-injured"></i> <span> Patient</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-patient}" th:classappend="${activePage == 'patient-add'} ? 'active'">Add Patient</a></li>
+						<li><a th:href="@{/admin/patientlist}" th:classappend="${activePage == 'patient-list'} ? 'active'">Patient List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-building"></i> <span> Department</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-department}" th:classappend="${activePage == 'department-add'} ? 'active'">Add Department</a></li>
+						<li><a th:href="@{/admin/departmentlist}" th:classappend="${activePage == 'department-list'} ? 'active'">Department List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-book-reader"></i> <span> Schedule</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-schedule}" th:classappend="${activePage == 'schedule-add'} ? 'active'">Add Schedule</a></li>
+						<li><a th:href="@{/admin/schedulelist}" th:classappend="${activePage == 'schedule-list'} ? 'active'">Schedule List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-calendar-check"></i> <span> Appointment</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-appointment}" th:classappend="${activePage == 'appointment-add'} ? 'active'">Add Appointment</a></li>
+						<li><a th:href="@{/admin/appointmentlist}" th:classappend="${activePage == 'appointment-list'} ? 'active'">Appointment List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-file-invoice"></i> <span> Invoice</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/invoices/add}" th:classappend="${activePage == 'invoice-add'} ? 'active'">Add Invoice</a></li>
+						<li><a th:href="@{/invoices}" th:classappend="${activePage == 'invoice-list'} ? 'active'">Invoice List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-file-invoice-dollar"></i> <span> Payment</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/payments/add}" th:classappend="${activePage == 'payment-add'} ? 'active'">Add Payment</a></li>
+						<li><a th:href="@{/payments}" th:classappend="${activePage == 'payment-list'} ? 'active'">Payment List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-notes-medical"></i> <span> Report</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-patient-wise-report}" th:classappend="${activePage == 'preport-add'} ? 'active'">Add Patient Wise Report</a></li>
+						<li><a th:href="@{/admin/preportlist}" th:classappend="${activePage == 'preport-list'} ? 'active'">Patient Wise Report</a></li>
+						<li><a th:href="@{/admin/add-doctor-wise-report}" th:classappend="${activePage == 'dreport-add'} ? 'active'">Add Doctor Wise Report</a></li>
+						<li><a th:href="@{/admin/dreportlist}" th:classappend="${activePage == 'dreport-list'} ? 'active'">Doctor Wise Report</a></li>
+						<li><a th:href="@{/admin/total-report}" th:classappend="${activePage == 'totalreport'} ? 'active'">Total Report</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-users"></i> <span> Human Resources</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-employee}" th:classappend="${activePage == 'emp-add'} ? 'active'">Add Employee</a></li>
+						<li><a th:href="@{/admin/emplist}" th:classappend="${activePage == 'emp-list'} ? 'active'">Employee List</a></li>
+						<li><a th:href="@{/admin/add-nurse}" th:classappend="${activePage == 'nur-add'} ? 'active'">Add Nurse</a></li>
+						<li><a th:href="@{/admin/nurlist}" th:classappend="${activePage == 'nur-list'} ? 'active'">Nurse List</a></li>
+						<li><a th:href="@{/admin/add-pharmacist}" th:classappend="${activePage == 'phar-add'} ? 'active'">Add Pharmacist</a></li>
+						<li><a th:href="@{/admin/pharlist}" th:classappend="${activePage == 'phar-list'} ? 'active'">Pharmacist List</a></li>
+						<li><a th:href="@{/admin/representative/add}" th:classappend="${activePage == 'representative-add'} ? 'active'">Add Representative</a></li>
+						<li><a th:href="@{/admin/representative}" th:classappend="${activePage == 'representative-list'} ? 'active'">Representative List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-bed"></i> <span> Bed Manager</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-bed}" th:classappend="${activePage == 'bed-add'} ? 'active'">Add Bed</a></li>
+						<li><a th:href="@{/admin/bedlist}" th:classappend="${activePage == 'bed-list'} ? 'active'">Bed List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-ambulance"></i> <span> Transport</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/transport/add}" th:classappend="${activePage == 'transport-add'} ? 'active'">Add Transport</a></li>
+						<li><a th:href="@{/admin/transport}" th:classappend="${activePage == 'transport-list'} ? 'active'">Transport List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-running"></i> <span> Sports</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/sports/add}" th:classappend="${activePage == 'sports-add'} ? 'active'">Add Sports</a></li>
+						<li><a th:href="@{/admin/sports}" th:classappend="${activePage == 'sports-list'} ? 'active'">Sports List</a></li>
+					</ul>
+				</li>
+
+				<li class="submenu">
+					<a href="#"><i class="fas fa-bullhorn"></i> <span> Notice</span> <span class="menu-arrow"></span></a>
+					<ul>
+						<li><a th:href="@{/admin/add-notice}" th:classappend="${activePage == 'notice-add'} ? 'active'">Add Notice</a></li>
+						<li><a th:href="@{/admin/noticelist}" th:classappend="${activePage == 'notice-list'} ? 'active'">Notice List</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</div>
+</div>
+
+<!-- ======================= FLASH MESSAGES ======================= -->
+<div th:fragment="alerts">
+	<div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${msg != null}">
+		<span th:text="${msg}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+	<div class="alert alert-primary alert-dismissible fade show" role="alert" th:if="${msgu != null}">
+		<span th:text="${msgu}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+	<div class="alert alert-warning alert-dismissible fade show" role="alert" th:if="${msgd != null}">
+		<span th:text="${msgd}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+	<div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error != null}">
+		<span th:text="${error}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+		<title>Hospital - Invoice Details</title>
+	<link rel="shortcut icon" href="/img/hospital-icon.png">
+	<link
+		href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="/plugins/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/plugins/feather/feather.css">
+	<link rel="stylesheet" href="/plugins/icons/flags/flags.css">
+	<link rel="stylesheet" href="/css/bootstrap-datetimepicker.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/all.min.css">
+	<link rel="stylesheet" href="/plugins/select2/css/select2.min.css">
+	<link rel="stylesheet" href="/css/style.css">
+	</head>
+	<body>
+		<div class="main-wrapper">
+			<div th:replace="~{fragments/layout :: header}"></div>
+			<div th:replace="~{fragments/layout :: sidebar}"></div>
+		<div class="page-wrapper" th:with="st=${invoice.status != null} ? ${invoice.status.name()} : ''">
+			<div class="content container-fluid">
+				<div class="page-header">
+					<div class="row align-items-center">
+						<div class="col">
+							<h3 class="page-title">Invoice <span th:text="${invoice.invoiceNumber}">INV-001</span></h3>
+							<ul class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/invoices}">Invoice</a></li>
+								<li class="breadcrumb-item active">Details</li>
+							</ul>
+						</div>
+						<div class="col-auto">
+							<a th:href="@{/invoices}" class="btn btn-light"><i class="fa fa-list"></i> Invoice List</a>
+							<a th:href="@{/invoices/edit/{id}(id=${invoice.id})}" class="btn btn-success"><i class="feather-edit"></i> Edit</a>
+							<a th:href="@{/payments/add(invoiceId=${invoice.id})}" class="btn btn-primary"
+							   th:if="${invoice.remainingAmount != null and invoice.remainingAmount.signum() > 0 and st != 'CANCELLED' and st != 'REFUNDED'}"><i class="fas fa-money-bill-wave"></i> Add Payment</a>
+							<button type="button" class="btn btn-light" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
+						</div>
+					</div>
+				</div>
+				<div th:replace="~{fragments/layout :: alerts}"></div>
+				<div class="row">
+					<div class="col-lg-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header"><h5 class="card-title mb-0">Patient</h5></div>
+							<div class="card-body">
+								<div th:if="${invoice.patient != null}">
+									<p class="mb-1"><strong th:text="${invoice.patient.firstName + ' ' + invoice.patient.lastName}">Patient Name</strong></p>
+									<p class="mb-1 text-muted" th:text="${invoice.patient.mobile}">Mobile</p>
+									<p class="mb-1 text-muted" th:text="${invoice.patient.email}">Email</p>
+									<p class="mb-0 text-muted" th:text="${invoice.patient.address}">Address</p>
+								</div>
+								<p th:if="${invoice.patient == null}" class="text-muted mb-0">No patient linked to this invoice.</p>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header"><h5 class="card-title mb-0">Summary</h5></div>
+							<div class="card-body">
+								<table class="table table-borderless mb-0">
+									<tr><td>Invoice date</td><td class="text-end" th:text="${invoice.invoiceDate}">2026-01-01</td></tr>
+									<tr><td>Status</td><td class="text-end"><span class="badge" th:classappend="${st == 'PAID'} ? 'bg-success' : (${st == 'PARTIALLY_PAID'} ? 'bg-warning text-dark' : (${st == 'OVERDUE' or st == 'CANCELLED' or st == 'REFUNDED'} ? 'bg-danger' : 'bg-secondary'))" th:text="${invoice.status}">PAID</span></td></tr>
+									<tr><td>Total</td><td class="text-end" th:text="${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+									<tr><td>Paid</td><td class="text-end text-success" th:text="${#numbers.formatDecimal(invoice.paidAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td></tr>
+									<tr><td><strong>Remaining</strong></td><td class="text-end text-danger"><strong th:text="${#numbers.formatDecimal(invoice.remainingAmount, 1, 'COMMA', 2, 'POINT')}">0.00</strong></td></tr>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-sm-12">
+						<div class="card card-table">
+							<div class="card-header"><h5 class="card-title mb-0">Payments</h5></div>
+							<div class="card-body">
+								<div class="table-responsive">
+									<table class="table border-0 table-hover table-center mb-0 table-striped">
+										<thead class="student-thread">
+											<tr>
+												<th>Reference</th>
+												<th>Date</th>
+												<th>Amount</th>
+												<th>Method</th>
+												<th>Status</th>
+												<th>Notes</th>
+												<th class="text-end">Action</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="payment : ${payments}">
+												<td th:text="${payment.paymentReference}">PAY-001</td>
+												<td th:text="${payment.paymentDate != null} ? ${#temporals.format(payment.paymentDate, 'yyyy-MM-dd HH:mm')} : '-'">2026-01-01</td>
+												<td th:text="${#numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+												<td th:text="${payment.paymentMethod}">CASH</td>
+												<td th:text="${payment.status}">COMPLETED</td>
+												<td th:text="${payment.notes}">-</td>
+												<td class="text-end">
+													<a th:href="@{/payments/edit/{id}(id=${payment.id})}" class="btn btn-sm bg-success-light me-1"><i class="feather-edit"></i></a>
+													<a th:href="@{/payments/delete/{id}(id=${payment.id})}" onclick="return confirm('Delete this payment? The invoice balance will be updated.');" class="btn btn-sm bg-danger-light"><i class="feather-trash"></i></a>
+												</td>
+											</tr>
+											<tr th:if="${#lists.isEmpty(payments)}">
+												<td colspan="7" class="text-center">No payments recorded for this invoice yet.</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<footer>
+				<p>Copyright © 2022 Dreamguys.</p>
+			</footer>
+		</div>
+	</div>
+	<script src="/js/jquery-3.6.0.min.js"></script>
+	<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="/js/feather.min.js"></script>
+	<script src="/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+	<script src="/plugins/datatables/datatables.min.js"></script>
+	<script src="/js/script.js"></script>
+</body>
+</html>

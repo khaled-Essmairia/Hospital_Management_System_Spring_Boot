@@ -1,0 +1,19 @@
+[33m2b1cd7f[m[33m ([m[1;36mHEAD -> [m[1;32mmain[m[33m)[m chore: add remaining project files
+[33m6188124[m test: add tests
+[33m0a49b5e[m style(ui): add images and template assets
+[33mcadb2f1[m style(ui): add third-party plugins
+[33mde992aa[m style(ui): add custom CSS, fonts and JavaScript
+[33m2f58879[m feat(ui): add Thymeleaf templates
+[33mbca3ddf[m config: add application properties
+[33m340e647[m feat(controller): add MVC controllers
+[33mc55c360[m feat(security): add Spring Security configuration
+[33m2e1a6bd[m feat(aspect): add AOP aspects
+[33me698e98[m feat(service): add service implementations
+[33mdfbcf3b[m feat(service): add service interfaces
+[33m55c760a[m feat(utils): add utility classes and constants
+[33m00ccc2f[m feat(dto): add data transfer objects
+[33ma5b98de[m feat(repository): add Spring Data JPA repositories
+[33m303be9e[m feat(entity): add JPA entities
+[33m19ca5be[m feat: add Spring Boot application entry point
+[33m1ccaf2e[m build: add Maven configuration and wrapper
+[33m3c75739[m chore: initialize repository with .gitignore

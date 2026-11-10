@@ -10,8 +10,8 @@ import com.vgnit.medical.entity.Bed;
 public interface BedRepository extends JpaRepository<Bed, Long>
 {
 	@Query("SELECT kl FROM Bed kl WHERE kl.bedType LIKE %?1%"
-			+ "OR kl.bedCap LIKE %?1%"
-			+ "OR kl.bedDesc LIKE %?1%")
+			+ " OR kl.bedCap LIKE %?1%"
+			+ " OR kl.bedDesc LIKE %?1%")
 	List<Bed> findKeyword(String keyword);
 
 }

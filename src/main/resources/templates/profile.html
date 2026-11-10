@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+		<title>Hospital - My Profile</title>
+	<link rel="shortcut icon" href="/img/hospital-icon.png">
+	<link
+		href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="/plugins/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/plugins/feather/feather.css">
+	<link rel="stylesheet" href="/plugins/icons/flags/flags.css">
+	<link rel="stylesheet" href="/css/bootstrap-datetimepicker.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/all.min.css">
+	<link rel="stylesheet" href="/plugins/select2/css/select2.min.css">
+	<link rel="stylesheet" href="/css/style.css">
+	</head>
+	<body>
+		<div class="main-wrapper">
+			<div th:replace="~{fragments/layout :: header}"></div>
+			<div th:replace="~{fragments/layout :: sidebar}"></div>
+		<div class="page-wrapper">
+			<div class="content container-fluid">
+				<div class="page-header">
+					<div class="row align-items-center">
+						<div class="col">
+							<h3 class="page-title">My Profile</h3>
+							<ul class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/admin/index}">Dashboard</a></li>
+								<li class="breadcrumb-item active">My Profile</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div th:replace="~{fragments/layout :: alerts}"></div>
+				<div class="row">
+					<div class="col-lg-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header"><h5 class="card-title mb-0">Account</h5></div>
+							<div class="card-body">
+								<table class="table table-borderless mb-0" th:if="${account != null}">
+									<tr><td>Full name</td><td class="text-end" th:text="${account.fullname}">Name</td></tr>
+									<tr><td>Email</td><td class="text-end" th:text="${account.email}">email</td></tr>
+									<tr><td>Role</td><td class="text-end" th:text="${account.role}">ADMIN</td></tr>
+								</table>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-6 d-flex">
+						<div class="card flex-fill">
+							<div class="card-header"><h5 class="card-title mb-0">Change password</h5></div>
+							<div class="card-body">
+								<form th:action="@{/admin/profile/password}" method="post">
+									<div class="mb-3">
+										<label class="form-label">Current password</label>
+										<input type="password" name="currentPassword" class="form-control" required>
+									</div>
+									<div class="mb-3">
+										<label class="form-label">New password</label>
+										<input type="password" name="newPassword" class="form-control" minlength="6" required>
+									</div>
+									<div class="mb-3">
+										<label class="form-label">Confirm new password</label>
+										<input type="password" name="confirmPassword" class="form-control" minlength="6" required>
+									</div>
+									<button type="submit" class="btn btn-primary">Update password</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<footer>
+				<p>Copyright © 2022 Dreamguys.</p>
+			</footer>
+		</div>
+	</div>
+	<script src="/js/jquery-3.6.0.min.js"></script>
+	<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="/js/feather.min.js"></script>
+	<script src="/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+	<script src="/plugins/datatables/datatables.min.js"></script>
+	<script src="/js/script.js"></script>
+</body>
+</html>

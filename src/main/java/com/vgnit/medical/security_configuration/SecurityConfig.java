@@ -26,10 +26,13 @@ public class SecurityConfig
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception
 	{
 		http.csrf(c -> c.disable())
-		.authorizeHttpRequests(request -> request.requestMatchers("/admin/**").hasAuthority("ADMIN")
+		.authorizeHttpRequests(request -> request
+				// public: static resources, login, registration, error page
+				.requestMatchers("/resources/**", "/static/**", "/css/**", "/assets/**", "/js/**", "/img/**", "/icon/**", "/fonts/**", "/plugins/**", "/error").permitAll()
+				.requestMatchers("/registration", "/login").permitAll()
+				// back-office modules (incl. invoices / payments) are for ADMIN only
+				.requestMatchers("/admin/**", "/invoices/**", "/payments/**", "/api/**").hasAuthority("ADMIN")
 				.requestMatchers("/user/**").hasAuthority("USER")
-				.requestMatchers("/registration").permitAll()
-				.requestMatchers("/resources/**", "/static/**", "/css/**", "/assets/**", "/js/**", "/img/**", "/icon/**", "/fonts/**", "/plugins/**", "studentimages/**", "/teacherimages/**", "starstudentimages/**").permitAll()
 				.anyRequest().authenticated())
 		
 		.formLogin(form -> form.loginPage("/login")

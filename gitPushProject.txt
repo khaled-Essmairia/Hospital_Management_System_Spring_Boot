@@ -1,0 +1,87 @@
+1. Create the .gitignore and initialize the repo
+
+
+git init
+git branch -M main
+git remote add origin https://github.com/khaled-Essmairia/Hospital_Management_System_Spring_Boot.git
+git config http.postBuffer 524288000
+
+2. Setup commits
+
+bash
+git add .gitignore
+git commit -m "chore: initialize repository with .gitignore"
+
+git add pom.xml mvnw mvnw.cmd .mvn
+git commit -m "build: add Maven configuration and wrapper"
+
+git add src/main/java/com/vgnit/medical/*.java
+git commit -m "feat: add Spring Boot application entry point"
+
+3. Backend layers
+
+bash
+git add src/main/java/com/vgnit/medical/entity
+git commit -m "feat(entity): add JPA entities"
+
+git add src/main/java/com/vgnit/medical/repository
+git commit -m "feat(repository): add Spring Data JPA repositories"
+
+git add src/main/java/com/vgnit/medical/dto
+git commit -m "feat(dto): add data transfer objects"
+
+git add src/main/java/com/vgnit/medical/utils
+git commit -m "feat(utils): add utility classes and constants"
+
+git add src/main/java/com/vgnit/medical/service/*.java
+git commit -m "feat(service): add service interfaces"
+
+git add src/main/java/com/vgnit/medical/service/impl
+git commit -m "feat(service): add service implementations"
+
+git add src/main/java/com/vgnit/medical/aspect
+git commit -m "feat(aspect): add AOP aspects"
+
+git add src/main/java/com/vgnit/medical/security_configuration
+git commit -m "feat(security): add Spring Security configuration"
+
+git add src/main/java/com/vgnit/medical/controller
+git commit -m "feat(controller): add MVC controllers"
+
+4. Config and frontend
+
+bash
+git add src/main/resources/*.properties
+git commit -m "config: add application properties"
+
+git add src/main/resources/templates
+git commit -m "feat(ui): add Thymeleaf templates"
+
+git add src/main/resources/static/css src/main/resources/static/fonts src/main/resources/static/js
+git commit -m "style(ui): add custom CSS, fonts and JavaScript"
+
+git add src/main/resources/static/plugins
+git commit -m "style(ui): add third-party plugins"
+
+git add src/main/resources/static/img src/main/resources/static/doctorimages
+git commit -m "style(ui): add images and template assets"
+
+5. Tests, leftovers, push
+
+bash
+git add src/test
+git commit -m "test: add tests"
+
+git status --short
+
+If git status --short shows leftover files such as admin/ or HELP.md, add them:
+
+bash
+git add .
+git commit -m "chore: add remaining project files"
+
+Then check and push:
+
+bash
+--git log --oneline
+git push -u origin main

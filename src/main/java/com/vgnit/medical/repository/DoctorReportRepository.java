@@ -9,7 +9,7 @@ public interface DoctorReportRepository extends JpaRepository<DoctorReport, Long
 {
 	
 	@Query("SELECT doctorReport FROM DoctorReport doctorReport WHERE doctorReport.dName LIKE %?1%"
-		+ "OR doctorReport.description LIKE %?1%")
+		+ " OR doctorReport.description LIKE %?1%")
 	List<DoctorReport> allfull(String keyword);
 
 	

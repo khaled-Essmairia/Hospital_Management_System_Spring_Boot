@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+		<title>Hospital - List</title>
+	<link rel="shortcut icon" href="/img/hospital-icon.png">
+	<link
+		href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="/plugins/bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/plugins/feather/feather.css">
+	<link rel="stylesheet" href="/plugins/icons/flags/flags.css">
+	<link rel="stylesheet" href="/css/bootstrap-datetimepicker.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/plugins/fontawesome/css/all.min.css">
+	<link rel="stylesheet" href="/plugins/select2/css/select2.min.css">
+	<link rel="stylesheet" href="/css/style.css">
+	</head>
+	<body>
+		<div class="main-wrapper">
+			<div th:replace="~{fragments/layout :: header}"></div>
+			<div th:replace="~{fragments/layout :: sidebar}"></div>
+		<div class="page-wrapper">
+			<div class="content container-fluid">
+				<div class="page-header">
+					<div class="row align-items-center">
+						<div class="col">
+							<h3 class="page-title"><span th:text="${title} + ' List'">List</span></h3>
+							<ul class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/admin/index}">Dashboard</a></li>
+								<li class="breadcrumb-item active"><span th:text="${title}">Title</span></li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div th:replace="~{fragments/layout :: alerts}"></div>
+				<div class="row">
+					<div class="col-sm-12">
+						<div class="card card-table">
+							<div class="card-body">
+								<div class="mb-3">
+									<a th:href="@{/admin/{c}/add(c=${category})}" class="btn btn-primary"><i class="fa fa-plus"></i> Add</a>
+									<button type="button" class="btn btn-light" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
+								</div>
+								<div class="table-responsive">
+									<table class="table border-0 star-student table-hover table-center mb-0 table-striped">
+										<thead class="student-thread">
+											<tr>
+												<th>#</th>
+												<th th:text="${nameLabel}">Name</th>
+												<th th:text="${detailLabel}">Detail</th>
+												<th>Phone</th>
+												<th>Status</th>
+												<th>Notes</th>
+												<th class="text-end">Action</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="item, iter : ${items}">
+												<td th:text="${iter.count}">1</td>
+												<td th:text="${item.name}">Name</td>
+												<td th:text="${item.detail}">Detail</td>
+												<td th:text="${item.phone}">Phone</td>
+												<td><span class="badge" th:classappend="${item.status == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'" th:text="${item.status}">ACTIVE</span></td>
+												<td th:text="${item.notes}">Notes</td>
+												<td class="text-end">
+													<a th:href="@{/admin/{c}/edit/{id}(c=${category},id=${item.id})}" class="btn btn-sm bg-success-light me-1"><i class="feather-edit"></i></a>
+													<a th:href="@{/admin/{c}/delete/{id}(c=${category},id=${item.id})}" onclick="return confirm('Delete this record?');" class="btn btn-sm bg-danger-light"><i class="feather-trash"></i></a>
+												</td>
+											</tr>
+											<tr th:if="${#lists.isEmpty(items)}"><td colspan="7" class="text-center">No records yet.</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<footer>
+				<p>Copyright © 2022 Dreamguys.</p>
+			</footer>
+		</div>
+	</div>
+	<script src="/js/jquery-3.6.0.min.js"></script>
+	<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="/js/feather.min.js"></script>
+	<script src="/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+	<script src="/plugins/datatables/datatables.min.js"></script>
+	<script src="/js/script.js"></script>
+</body>
+</html>
