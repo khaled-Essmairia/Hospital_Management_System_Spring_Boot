@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hospital-uploads-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hospital
+spec:
+  replicas: 1            # uploads PVC is ReadWriteOnce; keep 1 unless you use shared storage
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: hospital }
+  template:
+    metadata:
+      labels: { app: hospital }
+    spec:
+      securityContext:
+        fsGroup: 1001
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z mysql 3306; do echo waiting for mysql; sleep 3; done"]
+      containers:
+        - name: hospital
+          image: hospital-management:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql:3306/medical_project?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef: { name: mysql-secret, key: MYSQL_USER }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: mysql-secret, key: MYSQL_PASSWORD }
+            - name: APP_UPLOAD_DIR
+              value: /data/doctorimages
+          volumeMounts:
+            - name: uploads
+              mountPath: /data/doctorimages
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 8081
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /login
+              port: 8081
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: { memory: 512Mi, cpu: 250m }
+            limits: { memory: 1Gi }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: hospital-uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hospital
+spec:
+  type: NodePort          # use LoadBalancer on a cloud, or add an Ingress
+  selector: { app: hospital }
+  ports:
+    - port: 80
+      targetPort: 8081
+      nodePort: 30081

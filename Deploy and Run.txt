@@ -1,0 +1,56 @@
+Pour déployer :
+
+docker build -t hospital-management:1.0 .
+minikube image load hospital-management:1.0
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/mysql.yaml
+kubectl apply -f k8s/app.yaml
+minikube service hospital --url
+
+
+--------------------------------------------------------
+minikube’s old profile is set to the VirtualBox driver, 
+and VirtualBox can’t start while Hyper-V is on (Docker Desktop uses it). 
+So minikube image load loaded nothing, and the kubectl apply calls went 
+to whichever other cluster your kubectl context points at 
+
+Option A: minikube on the Docker driver
+
+bash
+minikube delete
+minikube start --driver=docker
+kubectl config current-context        # should print: minikube
+minikube image load hospital-management:1.0
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/mysql.yaml
+kubectl apply -f k8s/app.yaml
+kubectl get pods -w
+minikube service hospital --url
+
+With the Docker driver on Windows, minikube service ... 
+--url prints a localhost URL, and you must leave that terminal 
+open while you use the app. To make Docker the default 
+driver for later runs, use minikube config set driver docker.
+
+
+Option B: Docker Desktop’s built-in Kubernetes
+
+Enable it in Docker Desktop under Settings → Kubernetes. Your image is already local to Docker, so you skip minikube image load.
+
+bash
+kubectl config use-context docker-desktop
+kubectl apply -f k8s/secret.yaml -f k8s/mysql.yaml -f k8s/app.yaml
+kubectl get pods -w
+
+Then open http://localhost:30081.
+
+
+
+
+result . 
+C:\Users\Lenovo\Desktop\spring_workspace\Hospital_Management_System>kubectl get pods -w
+NAME                        READY   STATUS              RESTARTS   AGE
+hospital-6bd97f5746-mddx4   0/1     Init:0/1            0          14s
+mysql-6ffcdd447-wjnrt       0/1     ContainerCreating   0          54s
+mysql-6ffcdd447-wjnrt       0/1     Running             0          96s
+hospital-6bd97f5746-mddx4   0/1     Init:0/1            0          60s
