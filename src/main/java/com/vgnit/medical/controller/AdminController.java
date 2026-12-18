@@ -346,7 +346,7 @@ public class AdminController {
 	public String updatePatient(@ModelAttribute("patient") Patient patient, Model model,
 			HttpSession session) {
 		patientService.addPatient(patient);
-		session.setAttribute("msgu", "Record added successfully!!");
+		session.setAttribute("msgu", "Record updated successfully!!");
 		return "redirect:/admin/patientlist";
 	}
 
@@ -792,7 +792,7 @@ public class AdminController {
 	@PostMapping("/saveDept")
 	public String saveDept(@ModelAttribute("dept") Department dept, HttpSession session) {
 		departmentService.adddepartment(dept);
-		session.setAttribute("msg", "Record added successfully!....");
+		session.setAttribute("msg", "Record added successfully!");
 		return "redirect:/admin/departmentlist";
 	}
 
@@ -907,7 +907,7 @@ public class AdminController {
 			HttpSession session) throws IOException {
 		DoctorReport addReportWithCondition = drService.addReportDocter(doctorReport);
 		if (addReportWithCondition != null) {
-			session.setAttribute("msg", "Record added Successfully!....");
+			session.setAttribute("msg", "Record added successfully!");
 		} else {
 			session.setAttribute("msga", "Something Wrong!...");
 		}
